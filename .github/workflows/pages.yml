@@ -4,6 +4,13 @@ on:
   push:
     branches: ['main']
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Git ref to build and deploy"
+        required: false
+        type: string
+        default: main
 
 jobs:
   build_site:
@@ -11,6 +18,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
 
       # If you're using pnpm, add this step then change the commands and cache key below to use `pnpm`
       # - name: Install pnpm
