@@ -3,6 +3,11 @@ name: Mirror upstream releases to Pages
 on:
   workflow_dispatch:
     inputs:
+      keep_count:
+        description: "How many latest releases to mirror (default 3)"
+        required: false
+        default: "3"
+        type: string
       force:
         description: "Force re-download even if already mirrored"
         required: false
@@ -14,7 +19,6 @@ env:
   DOWNLOADS_DIR: static/downloads
   UPSTREAM_OWNER: re-noroi
   UPSTREAM_REPO: kernel_sm8250
-  KEEP_COUNT: "3"
 
 jobs:
   mirror:
@@ -37,6 +41,7 @@ jobs:
         id: list
         env:
           GH_TOKEN: ${{ github.token }}
+          KEEP_COUNT: ${{ inputs.keep_count || '3' }}
         run: |
           gh api "repos/${UPSTREAM_OWNER}/${UPSTREAM_REPO}/releases?per_page=${KEEP_COUNT}" --jq '.[].tag_name' > /tmp/tags.txt
           echo "Tags to mirror:"
@@ -113,6 +118,8 @@ jobs:
 
       - name: Commit & push changes
         id: commit
+        env:
+          KEEP_COUNT: ${{ inputs.keep_count || '3' }}
         run: |
           set -e
           git config user.name  "github-actions[bot]"
